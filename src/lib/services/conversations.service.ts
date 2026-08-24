@@ -47,10 +47,27 @@ export async function getConversations(client: Client, userId: string): Promise<
 	const lastMessages = (lastMessagesRes.data ?? []) as Array<MessageRow & { sender?: ProfileRow }>;
 	const unreadMap = new Map((unreadRes.data ?? []).map((u) => [u.conversation_id, u.unread_count]));
 
+	// Index allMembers by conversation_id to allow O(1) group lookups per conversation
+	const membersByConv = new Map<string, MemberRow[]>();
+	for (const m of allMembers) {
+		let list = membersByConv.get(m.conversation_id);
+		if (!list) {
+			list = [];
+			membersByConv.set(m.conversation_id, list);
+		}
+		list.push(m);
+	}
+
+	// Index lastMessages by conversation_id for O(1) message lookup per conversation
+	const lastMessageMap = new Map<string, MessageRow & { sender?: ProfileRow }>();
+	for (const l of lastMessages) {
+		lastMessageMap.set(l.conversation_id, l);
+	}
+
 	return members
 		.map((m) => {
 			const conv = m.conversation!;
-			const convMembers = allMembers.filter((x) => x.conversation_id === conv.id);
+			const convMembers = membersByConv.get(conv.id) ?? [];
 			const participants: Participant[] = convMembers.map((x) => ({
 				user_id: x.user_id,
 				role: x.role,
@@ -58,7 +75,7 @@ export async function getConversations(client: Client, userId: string): Promise<
 				last_read_at: x.last_read_at,
 				profile: x.profile!
 			}));
-			const last = lastMessages.find((l) => l.conversation_id === conv.id);
+			const last = lastMessageMap.get(conv.id);
 			return {
 				...conv,
 				participants,
@@ -76,7 +93,7 @@ export async function getConversations(client: Client, userId: string): Promise<
 				typing: []
 			} satisfies Conversation;
 		})
-		.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+		.sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
 }
 
 export function getOtherParticipant(
