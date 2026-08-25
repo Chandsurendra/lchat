@@ -8,17 +8,30 @@ export async function getProfile(client: Client, userId: string): Promise<Profil
 	return data;
 }
 
+/**
+ * Sanitizes search input by stripping PostgREST control characters (commas, parentheses)
+ * and escaping SQL ILIKE wildcards (%, _, \) to prevent PostgREST syntax errors and filter injection.
+ */
+export function sanitizeSearchQuery(query: string): string {
+	return query
+		.trim()
+		.replace(/[(),]/g, '')
+		.replace(/\\/g, '\\\\')
+		.replace(/%/g, '\\%')
+		.replace(/_/g, '\\_');
+}
+
 export async function searchProfiles(
 	client: Client,
 	query: string,
 	limit = 12
 ): Promise<ProfileRow[]> {
-	if (!query.trim()) return [];
+	const sanitized = sanitizeSearchQuery(query);
+	if (!sanitized) return [];
 	const { data } = await client
 		.from('profiles')
 		.select('*')
-		.ilike('username', `%${query.trim()}%`)
-		.or(`username.ilike.%${query.trim()}%,display_name.ilike.%${query.trim()}%`)
+		.or(`username.ilike.%${sanitized}%,display_name.ilike.%${sanitized}%`)
 		.order('username')
 		.limit(limit);
 	return data ?? [];
