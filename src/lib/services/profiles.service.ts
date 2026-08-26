@@ -8,17 +8,27 @@ export async function getProfile(client: Client, userId: string): Promise<Profil
 	return data;
 }
 
+export function sanitizeSearchQuery(query: string): string {
+	// Escape PostgREST/SQL ILIKE wildcards %, _, \ and strip PostgREST filter delimiters , ( )
+	return query
+		.trim()
+		.replace(/\\/g, '\\\\')
+		.replace(/%/g, '\\%')
+		.replace(/_/g, '\\_')
+		.replace(/[,()]/g, '');
+}
+
 export async function searchProfiles(
 	client: Client,
 	query: string,
 	limit = 12
 ): Promise<ProfileRow[]> {
-	if (!query.trim()) return [];
+	const sanitized = sanitizeSearchQuery(query);
+	if (!sanitized) return [];
 	const { data } = await client
 		.from('profiles')
 		.select('*')
-		.ilike('username', `%${query.trim()}%`)
-		.or(`username.ilike.%${query.trim()}%,display_name.ilike.%${query.trim()}%`)
+		.or(`username.ilike.%${sanitized}%,display_name.ilike.%${sanitized}%`)
 		.order('username')
 		.limit(limit);
 	return data ?? [];
