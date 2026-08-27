@@ -183,6 +183,7 @@
 					onCancelEdit();
 					text = '';
 				}}
+				aria-label="Cancel editing"
 				class="ml-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">✕</button
 			>
 		</div>
@@ -196,6 +197,7 @@
 			</span>
 			<button
 				onclick={() => (replyTo = null)}
+				aria-label="Cancel reply"
 				class="ml-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">✕</button
 			>
 		</div>
@@ -210,8 +212,10 @@
 					<span>{file.type.startsWith('image/') ? '🖼️' : '📎'}</span>
 					<span class="max-w-40 truncate">{file.name}</span>
 					<span class="text-zinc-400">{formatBytes(file.size)}</span>
-					<button onclick={() => removeAttachment(i)} class="text-zinc-400 hover:text-red-500"
-						>✕</button
+					<button
+						onclick={() => removeAttachment(i)}
+						aria-label="Remove attachment"
+						class="text-zinc-400 hover:text-red-500">✕</button
 					>
 				</div>
 			{/each}
@@ -239,6 +243,7 @@
 			<button
 				onclick={() => (showEmoji = !showEmoji)}
 				title="Emoji"
+				aria-label="Add emoji"
 				class="flex h-10 w-10 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
 				>😊</button
 			>
@@ -250,6 +255,7 @@
 		<label
 			class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
 			title="Attach"
+			aria-label="Attach file"
 		>
 			<svg
 				class="h-5 w-5"
@@ -282,6 +288,7 @@
 			<button
 				onclick={submit}
 				title="Send"
+				aria-label="Send message"
 				class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white transition hover:bg-indigo-500"
 			>
 				<svg
@@ -298,6 +305,7 @@
 			<button
 				onclick={() => (recording ? stopRecording(false) : startRecording())}
 				title={recording ? 'Stop' : 'Record voice note'}
+				aria-label={recording ? 'Stop recording' : 'Record voice note'}
 				class={cn(
 					'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition',
 					recording
