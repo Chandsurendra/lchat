@@ -76,7 +76,11 @@ export async function getConversations(client: Client, userId: string): Promise<
 				typing: []
 			} satisfies Conversation;
 		})
-		.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+		.sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+}
+
+export function sortConversations(list: Conversation[]): Conversation[] {
+	return [...list].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
 }
 
 export function getOtherParticipant(
